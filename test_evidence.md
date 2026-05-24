@@ -4,15 +4,11 @@
 
 ## 1. Workload Discovery
 
-Ran the discovery script against the source cluster. Output files are in `discovery/`.
 
-![alt text](workload-discovery.png)
 
-Key findings from the scan:
-- 2 workloads discovered in the `petclinic` namespace
-- Both flagged for `run_as_root` and `allow_privilege_escalation`
-- `spring-petclinic` additionally flagged for missing probes and resource limits
-- Full blocker list in `discovery/migration_blockers.md`
+![alt text](./evidence-images/workload-discovery.png)
+
+
 
 ---
 
@@ -20,13 +16,13 @@ Key findings from the scan:
 
 Built the image locally and verified it starts as a non-root user.
 ### docker build
-![alt text](./docker-build.png)
+![alt text](./evidence-images/docker-build.png)
 ### Docker-compose up
-![alt text](docker-compose.png)
+![alt text](./evidence-images/docker-compose.png)
 
 ### curl health check
 
-![alt text](health-check.png)
+![alt text](./evidence-images/health-check.png)
 ---
 
 ## 3. Source Cluster — Workloads Running
