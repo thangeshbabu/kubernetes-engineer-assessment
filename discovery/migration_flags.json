@@ -1,0 +1,29 @@
+[
+  {
+    "namespace": "petclinic",
+    "workload": "postgres",
+    "kind": "Deployment",
+    "risk_tier": "medium",
+    "flags": [
+      "run_as_root",
+      "allow_privilege_escalation",
+      "empty_service_account"
+    ],
+    "blockers": []
+  },
+  {
+    "namespace": "petclinic",
+    "workload": "spring-petclinic",
+    "kind": "Deployment",
+    "risk_tier": "medium",
+    "flags": [
+      "run_as_root",
+      "allow_privilege_escalation",
+      "no_resource_limits",
+      "no_readiness_probe",
+      "no_liveness_probe",
+      "empty_service_account"
+    ],
+    "blockers": []
+  }
+]

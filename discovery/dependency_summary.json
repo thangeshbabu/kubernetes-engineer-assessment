@@ -1,0 +1,144 @@
+{
+  "dependencies": [
+    {
+      "source": "postgres",
+      "source_namespace": "petclinic",
+      "destination": "postgres",
+      "dep_type": "internal_service",
+      "detection_method": "env_var_reference",
+      "env_var": "PGDATA",
+      "port": null,
+      "protocol": null,
+      "confidence": "high",
+      "aks_note": "Internal ClusterIP service \u2014 recreate in AKS namespace."
+    },
+    {
+      "source": "service/postgres",
+      "source_namespace": "petclinic",
+      "destination": "postgres",
+      "dep_type": "internal_service",
+      "detection_method": "service_selector_match",
+      "env_var": null,
+      "port": null,
+      "protocol": null,
+      "confidence": "high",
+      "aks_note": "Service selector maps to this workload. Verify label parity in AKS manifests."
+    },
+    {
+      "source": "service/spring-petclinic",
+      "source_namespace": "petclinic",
+      "destination": "spring-petclinic",
+      "dep_type": "internal_service",
+      "detection_method": "service_selector_match",
+      "env_var": null,
+      "port": null,
+      "protocol": null,
+      "confidence": "high",
+      "aks_note": "Service selector maps to this workload. Verify label parity in AKS manifests."
+    },
+    {
+      "source": "postgres",
+      "source_namespace": "petclinic",
+      "destination": "postgres-secret",
+      "dep_type": "secret_consumer",
+      "detection_method": "env_secretKeyRef",
+      "env_var": "POSTGRES_USER",
+      "port": null,
+      "protocol": null,
+      "confidence": "high",
+      "aks_note": "Secret must exist in AKS before pod starts. Consider AKV CSI Driver."
+    },
+    {
+      "source": "spring-petclinic",
+      "source_namespace": "petclinic",
+      "destination": "petclinic-config",
+      "dep_type": "configmap_consumer",
+      "detection_method": "env_configMapKeyRef",
+      "env_var": "SPRING_PROFILES_ACTIVE",
+      "port": null,
+      "protocol": null,
+      "confidence": "high",
+      "aks_note": "ConfigMap must exist in AKS namespace."
+    },
+    {
+      "source": "spring-petclinic",
+      "source_namespace": "petclinic",
+      "destination": "postgres-secret",
+      "dep_type": "secret_consumer",
+      "detection_method": "env_secretKeyRef",
+      "env_var": "SPRING_DATASOURCE_USERNAME",
+      "port": null,
+      "protocol": null,
+      "confidence": "high",
+      "aks_note": "Secret must exist in AKS before pod starts. Consider AKV CSI Driver."
+    },
+    {
+      "source": "external/petclinic.local",
+      "source_namespace": "external",
+      "destination": "spring-petclinic",
+      "dep_type": "ingress_route",
+      "detection_method": "ingress_rule",
+      "env_var": null,
+      "port": 8080,
+      "protocol": "HTTP",
+      "confidence": "high",
+      "aks_note": "Ingress 'spring-petclinic-ingress' routes petclinic.local \u2192 spring-petclinic. On AKS: recreate with AGIC or nginx-ingress-controller."
+    },
+    {
+      "source": "spring-petclinic",
+      "source_namespace": "petclinic",
+      "destination": "spring-petclinic",
+      "dep_type": "service_backend",
+      "detection_method": "ingress_service_selector",
+      "env_var": null,
+      "port": 8080,
+      "protocol": null,
+      "confidence": "high",
+      "aks_note": "Service backend routes to this workload. Verify label parity."
+    }
+  ],
+  "total": 8,
+  "by_type": {
+    "internal_service": 3,
+    "secret_consumer": 2,
+    "configmap_consumer": 1,
+    "ingress_route": 1,
+    "service_backend": 1
+  },
+  "graph": {
+    "nodes": 7,
+    "edges": 8,
+    "has_cycles": true,
+    "cycles": [
+      [
+        "postgres"
+      ],
+      [
+        "spring-petclinic"
+      ]
+    ],
+    "dependency_depth": 0,
+    "most_depended_on": [
+      [
+        "spring-petclinic",
+        3
+      ],
+      [
+        "postgres",
+        2
+      ],
+      [
+        "postgres-secret",
+        2
+      ],
+      [
+        "petclinic-config",
+        1
+      ],
+      [
+        "service/postgres",
+        0
+      ]
+    ]
+  }
+}

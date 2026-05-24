@@ -1,0 +1,18 @@
+# PodSecurityPolicy was removed in Kubernetes 1.25.
+# AKS 1.33 (the target cluster) uses Pod Security Admission (PSA) instead.
+#
+# The equivalent enforcement is applied via namespace labels in base/namespace.yaml:
+#
+#   pod-security.kubernetes.io/enforce: restricted
+#
+# The "restricted" profile requires:
+#   - runAsNonRoot: true
+#   - allowPrivilegeEscalation: false
+#   - capabilities.drop: [ALL]
+#   - seccompProfile.type: RuntimeDefault or Localhost
+#   - hostNetwork/hostPID/hostIPC: false (default)
+#
+# All of these are set in base/deployment.yaml.
+# No additional resource is needed — this file is retained for documentation only.
+#
+# Reference: https://kubernetes.io/docs/concepts/security/pod-security-admission/

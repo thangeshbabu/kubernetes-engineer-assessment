@@ -1,0 +1,1079 @@
+{
+  "metadata": {
+    "script_version": "1.0.0",
+    "crawled_at": "2026-05-24T11:33:18Z",
+    "kubectl_context": "rancher-desktop",
+    "k8s_server_version": "v1.35.5+k3s1",
+    "namespaces_crawled": [
+      "petclinic"
+    ],
+    "cluster": "rancher-desktop"
+  },
+  "summary": {
+    "total_workloads": 2,
+    "total_services": 2,
+    "total_configmaps": 2,
+    "total_secrets": 3,
+    "total_pvcs": 1,
+    "total_ingress": 1,
+    "total_network_policies": 4,
+    "total_hpas": 0,
+    "total_dependencies": 8,
+    "risk_distribution": {
+      "high": 0,
+      "medium": 2,
+      "low": 0
+    },
+    "replatform_distribution": {
+      "replatform": 2
+    },
+    "migration_waves": {
+      "wave_1": [
+        "postgres"
+      ],
+      "wave_2": [
+        "spring-petclinic"
+      ]
+    },
+    "complexity_flag_distribution": {
+      "run_as_root": 2,
+      "allow_privilege_escalation": 2,
+      "empty_service_account": 2,
+      "no_resource_limits": 1,
+      "no_readiness_probe": 1,
+      "no_liveness_probe": 1
+    },
+    "dependency_graph": {
+      "nodes": 7,
+      "edges": 8,
+      "has_cycles": true,
+      "cycles": [
+        [
+          "postgres"
+        ],
+        [
+          "spring-petclinic"
+        ]
+      ],
+      "dependency_depth": 0,
+      "most_depended_on": [
+        [
+          "spring-petclinic",
+          3
+        ],
+        [
+          "postgres",
+          2
+        ],
+        [
+          "postgres-secret",
+          2
+        ],
+        [
+          "petclinic-config",
+          1
+        ],
+        [
+          "service/postgres",
+          0
+        ]
+      ]
+    }
+  },
+  "workloads": [
+    {
+      "name": "postgres",
+      "namespace": "petclinic",
+      "kind": "Deployment",
+      "uid": "883d72dc-605c-40fb-8680-9fc892afd873",
+      "created_at": "2026-05-22 12:21:46+00:00",
+      "labels": {
+        "app": "postgres",
+        "component": "database"
+      },
+      "annotations": {
+        "deployment.kubernetes.io/revision": "1",
+        "kubectl.kubernetes.io/last-applied-configuration": "REDACTED"
+      },
+      "replicas": 1,
+      "selector": {
+        "app": "postgres"
+      },
+      "node_selector": {},
+      "service_account": "default",
+      "containers": [
+        {
+          "name": "postgres",
+          "image": "postgres",
+          "image_tag": "16",
+          "image_pull_policy": "IfNotPresent",
+          "ports": [
+            {
+              "name": "postgres",
+              "containerPort": 5432,
+              "protocol": "TCP"
+            }
+          ],
+          "env": [
+            {
+              "name": "POSTGRES_USER",
+              "valueFrom": {
+                "secretKeyRef": {
+                  "name": "postgres-secret",
+                  "key": "POSTGRES_USER"
+                }
+              }
+            },
+            {
+              "name": "POSTGRES_PASSWORD",
+              "valueFrom": {
+                "REDACTED": true
+              }
+            },
+            {
+              "name": "POSTGRES_DB",
+              "valueFrom": {
+                "secretKeyRef": {
+                  "name": "postgres-secret",
+                  "key": "POSTGRES_DB"
+                }
+              }
+            },
+            {
+              "name": "PGDATA",
+              "value": "/var/lib/postgresql/data/pgdata"
+            }
+          ],
+          "resources": {
+            "requests": {
+              "cpu": "100m",
+              "memory": "256Mi"
+            },
+            "limits": {
+              "cpu": "500m",
+              "memory": "512Mi"
+            }
+          },
+          "volume_mounts": [
+            {
+              "name": "postgres-storage",
+              "mountPath": "/var/lib/postgresql/data"
+            }
+          ],
+          "readiness_probe": true,
+          "liveness_probe": true,
+          "startup_probe": false,
+          "security_context": {}
+        }
+      ],
+      "init_containers": [],
+      "volumes": [
+        {
+          "name": "postgres-storage",
+          "type": "persistentVolumeClaim",
+          "source": "postgres-pvc"
+        }
+      ],
+      "pvcs": [
+        {
+          "name": "postgres-pvc",
+          "namespace": "petclinic",
+          "storage_class": "local-path",
+          "access_modes": [
+            "ReadWriteOnce"
+          ],
+          "storage_request": "2Gi",
+          "volume_name": "pvc-961204eb-c971-4d5c-9133-c3f95ab11b67",
+          "phase": "Bound"
+        }
+      ],
+      "image_pull_secrets": [],
+      "status": {
+        "replicas": 1,
+        "ready_replicas": 1,
+        "available_replicas": 1,
+        "updated_replicas": 1
+      },
+      "complexity_flags": [
+        "run_as_root",
+        "allow_privilege_escalation",
+        "empty_service_account"
+      ],
+      "flag_descriptions": {
+        "run_as_root": "Container runs as UID 0 (root) \u2014 violates restricted Pod Security Admission",
+        "allow_privilege_escalation": "allowPrivilegeEscalation not explicitly set to false",
+        "empty_service_account": "Uses default ServiceAccount \u2014 review for least-privilege RBAC"
+      },
+      "migration": {
+        "risk_tier": "medium",
+        "replatform_type": "replatform",
+        "migration_wave": 1,
+        "flagged_issues": [
+          "Container runs as UID 0 (root) \u2014 violates restricted Pod Security Admission",
+          "allowPrivilegeEscalation not explicitly set to false",
+          "Uses default ServiceAccount \u2014 review for least-privilege RBAC"
+        ],
+        "blockers": []
+      }
+    },
+    {
+      "name": "spring-petclinic",
+      "namespace": "petclinic",
+      "kind": "Deployment",
+      "uid": "2d740082-4069-4c13-81f1-ac3981685a94",
+      "created_at": "2026-05-22 12:21:38+00:00",
+      "labels": {
+        "app": "spring-petclinic",
+        "component": "application"
+      },
+      "annotations": {
+        "deployment.kubernetes.io/revision": "13",
+        "kubectl.kubernetes.io/last-applied-configuration": "REDACTED"
+      },
+      "replicas": 1,
+      "selector": {
+        "app": "spring-petclinic"
+      },
+      "node_selector": {},
+      "service_account": "default",
+      "containers": [
+        {
+          "name": "spring-petclinic",
+          "image": "docker.io/thangeshbabu/spring-petclinic",
+          "image_tag": "latest",
+          "image_pull_policy": "IfNotPresent",
+          "ports": [
+            {
+              "name": "http",
+              "containerPort": 8080,
+              "protocol": "TCP"
+            }
+          ],
+          "env": [
+            {
+              "name": "SPRING_PROFILES_ACTIVE",
+              "valueFrom": {
+                "configMapKeyRef": {
+                  "name": "petclinic-config",
+                  "key": "SPRING_PROFILES_ACTIVE"
+                }
+              }
+            },
+            {
+              "name": "SPRING_DATASOURCE_URL",
+              "valueFrom": {
+                "configMapKeyRef": {
+                  "name": "petclinic-config",
+                  "key": "SPRING_DATASOURCE_URL"
+                }
+              }
+            },
+            {
+              "name": "SERVER_PORT",
+              "valueFrom": {
+                "configMapKeyRef": {
+                  "name": "petclinic-config",
+                  "key": "SERVER_PORT"
+                }
+              }
+            },
+            {
+              "name": "MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE",
+              "valueFrom": {
+                "configMapKeyRef": {
+                  "name": "petclinic-config",
+                  "key": "MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE"
+                }
+              }
+            },
+            {
+              "name": "MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED",
+              "valueFrom": {
+                "configMapKeyRef": {
+                  "name": "petclinic-config",
+                  "key": "MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED"
+                }
+              }
+            },
+            {
+              "name": "MANAGEMENT_HEALTH_LIVENESSSTATE_ENABLED",
+              "valueFrom": {
+                "configMapKeyRef": {
+                  "name": "petclinic-config",
+                  "key": "MANAGEMENT_HEALTH_LIVENESSSTATE_ENABLED"
+                }
+              }
+            },
+            {
+              "name": "MANAGEMENT_HEALTH_READINESSSTATE_ENABLED",
+              "valueFrom": {
+                "configMapKeyRef": {
+                  "name": "petclinic-config",
+                  "key": "MANAGEMENT_HEALTH_READINESSSTATE_ENABLED"
+                }
+              }
+            },
+            {
+              "name": "SPRING_DATASOURCE_USERNAME",
+              "valueFrom": {
+                "secretKeyRef": {
+                  "name": "postgres-secret",
+                  "key": "POSTGRES_USER"
+                }
+              }
+            },
+            {
+              "name": "SPRING_DATASOURCE_PASSWORD",
+              "valueFrom": {
+                "REDACTED": true
+              }
+            }
+          ],
+          "resources": {
+            "requests": {
+              "cpu": "250m",
+              "memory": "250Mi"
+            },
+            "limits": {
+              "cpu": "1",
+              "memory": "1000Mi"
+            }
+          },
+          "volume_mounts": [],
+          "readiness_probe": true,
+          "liveness_probe": true,
+          "startup_probe": true,
+          "security_context": {}
+        }
+      ],
+      "init_containers": [
+        {
+          "name": "wait-for-postgres",
+          "image": "postgres:16"
+        }
+      ],
+      "volumes": [],
+      "pvcs": [],
+      "image_pull_secrets": [],
+      "status": {
+        "replicas": 1,
+        "ready_replicas": 1,
+        "available_replicas": 1,
+        "updated_replicas": 1
+      },
+      "complexity_flags": [
+        "run_as_root",
+        "allow_privilege_escalation",
+        "no_resource_limits",
+        "no_readiness_probe",
+        "no_liveness_probe",
+        "empty_service_account"
+      ],
+      "flag_descriptions": {
+        "run_as_root": "Container runs as UID 0 (root) \u2014 violates restricted Pod Security Admission",
+        "allow_privilege_escalation": "allowPrivilegeEscalation not explicitly set to false",
+        "no_resource_limits": "Container has no CPU or memory limits \u2014 risk of noisy-neighbour on AKS",
+        "no_readiness_probe": "No readiness probe \u2014 pod will receive traffic before ready",
+        "no_liveness_probe": "No liveness probe \u2014 unhealthy pods will not be restarted",
+        "empty_service_account": "Uses default ServiceAccount \u2014 review for least-privilege RBAC"
+      },
+      "migration": {
+        "risk_tier": "medium",
+        "replatform_type": "replatform",
+        "migration_wave": 2,
+        "flagged_issues": [
+          "Container runs as UID 0 (root) \u2014 violates restricted Pod Security Admission",
+          "allowPrivilegeEscalation not explicitly set to false",
+          "Container has no CPU or memory limits \u2014 risk of noisy-neighbour on AKS",
+          "No readiness probe \u2014 pod will receive traffic before ready",
+          "No liveness probe \u2014 unhealthy pods will not be restarted",
+          "Uses default ServiceAccount \u2014 review for least-privilege RBAC"
+        ],
+        "blockers": []
+      }
+    }
+  ],
+  "services": [
+    {
+      "name": "postgres",
+      "namespace": "petclinic",
+      "type": "ClusterIP",
+      "cluster_ip": "10.43.163.20",
+      "external_ips": [],
+      "load_balancer_ip": null,
+      "ingress_ips": [],
+      "ports": [
+        {
+          "name": "postgres",
+          "port": 5432,
+          "targetPort": "5432",
+          "protocol": "TCP",
+          "nodePort": null
+        }
+      ],
+      "selector": {
+        "app": "postgres"
+      },
+      "labels": {
+        "app": "postgres",
+        "component": "database"
+      }
+    },
+    {
+      "name": "spring-petclinic",
+      "namespace": "petclinic",
+      "type": "NodePort",
+      "cluster_ip": "10.43.187.61",
+      "external_ips": [],
+      "load_balancer_ip": null,
+      "ingress_ips": [],
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "targetPort": "8080",
+          "protocol": "TCP",
+          "nodePort": 30080
+        }
+      ],
+      "selector": {
+        "app": "spring-petclinic"
+      },
+      "labels": {
+        "app": "spring-petclinic",
+        "component": "application"
+      }
+    }
+  ],
+  "configmaps": [
+    {
+      "name": "kube-root-ca.crt",
+      "namespace": "petclinic",
+      "data_keys": [
+        "ca.crt"
+      ],
+      "size_bytes": 570
+    },
+    {
+      "name": "petclinic-config",
+      "namespace": "petclinic",
+      "data_keys": [
+        "MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE",
+        "MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED",
+        "MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS",
+        "MANAGEMENT_HEALTH_LIVENESSSTATE_ENABLED",
+        "MANAGEMENT_HEALTH_READINESSSTATE_ENABLED",
+        "SERVER_PORT",
+        "SPRING_DATASOURCE_URL",
+        "SPRING_DATASOURCE_USERNAME",
+        "SPRING_PROFILES_ACTIVE"
+      ],
+      "size_bytes": 108
+    }
+  ],
+  "secrets": [
+    {
+      "name": "postgres-secret",
+      "namespace": "petclinic",
+      "type": "Opaque",
+      "keys": [
+        "POSTGRES_DB",
+        "POSTGRES_PASSWORD",
+        "POSTGRES_USER"
+      ],
+      "values": "REDACTED"
+    },
+    {
+      "name": "regcred",
+      "namespace": "petclinic",
+      "type": "kubernetes.io/dockerconfigjson",
+      "keys": [
+        ".dockerconfigjson"
+      ],
+      "values": "REDACTED"
+    },
+    {
+      "name": "regcredv2",
+      "namespace": "petclinic",
+      "type": "kubernetes.io/dockerconfigjson",
+      "keys": [
+        ".dockerconfigjson"
+      ],
+      "values": "REDACTED"
+    }
+  ],
+  "pvcs": [
+    {
+      "name": "postgres-pvc",
+      "namespace": "petclinic",
+      "storage_class": "local-path",
+      "access_modes": [
+        "ReadWriteOnce"
+      ],
+      "storage_request": "2Gi",
+      "volume_name": "pvc-961204eb-c971-4d5c-9133-c3f95ab11b67",
+      "phase": "Bound"
+    }
+  ],
+  "ingress": [
+    {
+      "name": "spring-petclinic-ingress",
+      "namespace": "petclinic",
+      "ingress_class": "nginx",
+      "rules": [
+        {
+          "host": "petclinic.local",
+          "paths": [
+            {
+              "path": "/",
+              "path_type": "Prefix",
+              "backend_service": "spring-petclinic",
+              "backend_port": 8080
+            }
+          ]
+        }
+      ],
+      "tls": [],
+      "annotations": {
+        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"Ingress\",\"metadata\":{\"annotations\":{\"nginx.ingress.kubernetes.io/proxy-read-timeout\":\"3600\",\"nginx.ingress.kubernetes.io/proxy-send-timeout\":\"3600\",\"nginx.ingress.kubernetes.io/rewrite-target\":\"/\",\"nginx.ingress.kubernetes.io/upstream-hash-by\":\"$request_uri\"},\"labels\":{\"app\":\"spring-petclinic\",\"component\":\"ingress\"},\"name\":\"spring-petclinic-ingress\",\"namespace\":\"petclinic\"},\"spec\":{\"ingressClassName\":\"nginx\",\"rules\":[{\"host\":\"petclinic.local\",\"http\":{\"paths\":[{\"backend\":{\"service\":{\"name\":\"spring-petclinic\",\"port\":{\"number\":8080}}},\"path\":\"/\",\"pathType\":\"Prefix\"}]}}]}}\n",
+        "nginx.ingress.kubernetes.io/proxy-read-timeout": "3600",
+        "nginx.ingress.kubernetes.io/proxy-send-timeout": "3600",
+        "nginx.ingress.kubernetes.io/rewrite-target": "/",
+        "nginx.ingress.kubernetes.io/upstream-hash-by": "$request_uri"
+      }
+    }
+  ],
+  "network_policies": [
+    {
+      "name": "allow-app-egress",
+      "namespace": "petclinic",
+      "pod_selector": {
+        "match_expressions": null,
+        "match_labels": {
+          "app": "spring-petclinic"
+        }
+      },
+      "policy_types": [
+        "Egress"
+      ],
+      "ingress_rules_count": 0,
+      "egress_rules_count": 2
+    },
+    {
+      "name": "allow-app-ingress",
+      "namespace": "petclinic",
+      "pod_selector": {
+        "match_expressions": null,
+        "match_labels": {
+          "app": "spring-petclinic"
+        }
+      },
+      "policy_types": [
+        "Ingress"
+      ],
+      "ingress_rules_count": 1,
+      "egress_rules_count": 0
+    },
+    {
+      "name": "allow-postgres-from-app",
+      "namespace": "petclinic",
+      "pod_selector": {
+        "match_expressions": null,
+        "match_labels": {
+          "app": "postgres"
+        }
+      },
+      "policy_types": [
+        "Ingress"
+      ],
+      "ingress_rules_count": 1,
+      "egress_rules_count": 0
+    },
+    {
+      "name": "default-deny-all",
+      "namespace": "petclinic",
+      "pod_selector": {
+        "match_expressions": null,
+        "match_labels": null
+      },
+      "policy_types": [
+        "Ingress",
+        "Egress"
+      ],
+      "ingress_rules_count": 0,
+      "egress_rules_count": 0
+    }
+  ],
+  "horizontal_pod_autoscalers": [],
+  "service_accounts": [
+    {
+      "name": "default",
+      "namespace": "petclinic",
+      "image_pull_secrets": [
+        "regcredv2"
+      ]
+    },
+    {
+      "name": "developer-alice",
+      "namespace": "petclinic",
+      "image_pull_secrets": []
+    },
+    {
+      "name": "developer-charlie",
+      "namespace": "petclinic",
+      "image_pull_secrets": []
+    },
+    {
+      "name": "developer-kitty",
+      "namespace": "petclinic",
+      "image_pull_secrets": []
+    },
+    {
+      "name": "petclinic-app",
+      "namespace": "petclinic",
+      "image_pull_secrets": []
+    },
+    {
+      "name": "viewer-bob",
+      "namespace": "petclinic",
+      "image_pull_secrets": []
+    },
+    {
+      "name": "viewer-sarah",
+      "namespace": "petclinic",
+      "image_pull_secrets": []
+    }
+  ],
+  "roles": [
+    {
+      "name": "petclinic-app-reader",
+      "namespace": "petclinic",
+      "rules_count": 2,
+      "rules": [
+        {
+          "api_groups": [
+            ""
+          ],
+          "non_resource_ur_ls": null,
+          "resource_names": null,
+          "resources": [
+            "configmaps"
+          ],
+          "verbs": [
+            "get",
+            "list",
+            "watch"
+          ]
+        },
+        {
+          "api_groups": [
+            ""
+          ],
+          "non_resource_ur_ls": null,
+          "resource_names": null,
+          "resources": [
+            "secrets"
+          ],
+          "verbs": [
+            "get",
+            "list"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "petclinic-developer",
+      "namespace": "petclinic",
+      "rules_count": 5,
+      "rules": [
+        {
+          "api_groups": [
+            ""
+          ],
+          "non_resource_ur_ls": null,
+          "resource_names": null,
+          "resources": [
+            "pods",
+            "pods/log",
+            "pods/exec",
+            "pods/status",
+            "services",
+            "configmaps",
+            "secrets",
+            "serviceaccounts",
+            "endpoints",
+            "events",
+            "persistentvolumeclaims"
+          ],
+          "verbs": [
+            "*"
+          ]
+        },
+        {
+          "api_groups": [
+            "apps"
+          ],
+          "non_resource_ur_ls": null,
+          "resource_names": null,
+          "resources": [
+            "deployments",
+            "replicasets",
+            "statefulsets",
+            "daemonsets"
+          ],
+          "verbs": [
+            "*"
+          ]
+        },
+        {
+          "api_groups": [
+            "networking.k8s.io"
+          ],
+          "non_resource_ur_ls": null,
+          "resource_names": null,
+          "resources": [
+            "ingresses",
+            "networkpolicies"
+          ],
+          "verbs": [
+            "*"
+          ]
+        },
+        {
+          "api_groups": [
+            "autoscaling"
+          ],
+          "non_resource_ur_ls": null,
+          "resource_names": null,
+          "resources": [
+            "horizontalpodautoscalers"
+          ],
+          "verbs": [
+            "*"
+          ]
+        },
+        {
+          "api_groups": [
+            "policy"
+          ],
+          "non_resource_ur_ls": null,
+          "resource_names": null,
+          "resources": [
+            "poddisruptionbudgets"
+          ],
+          "verbs": [
+            "*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "petclinic-viewer",
+      "namespace": "petclinic",
+      "rules_count": 6,
+      "rules": [
+        {
+          "api_groups": [
+            ""
+          ],
+          "non_resource_ur_ls": null,
+          "resource_names": null,
+          "resources": [
+            "pods",
+            "pods/log",
+            "pods/status",
+            "services",
+            "configmaps",
+            "endpoints",
+            "events",
+            "persistentvolumeclaims"
+          ],
+          "verbs": [
+            "get",
+            "list",
+            "watch"
+          ]
+        },
+        {
+          "api_groups": [
+            "apps"
+          ],
+          "non_resource_ur_ls": null,
+          "resource_names": null,
+          "resources": [
+            "deployments",
+            "replicasets",
+            "statefulsets",
+            "daemonsets"
+          ],
+          "verbs": [
+            "get",
+            "list",
+            "watch"
+          ]
+        },
+        {
+          "api_groups": [
+            "networking.k8s.io"
+          ],
+          "non_resource_ur_ls": null,
+          "resource_names": null,
+          "resources": [
+            "ingresses",
+            "networkpolicies"
+          ],
+          "verbs": [
+            "get",
+            "list",
+            "watch"
+          ]
+        },
+        {
+          "api_groups": [
+            "autoscaling"
+          ],
+          "non_resource_ur_ls": null,
+          "resource_names": null,
+          "resources": [
+            "horizontalpodautoscalers"
+          ],
+          "verbs": [
+            "get",
+            "list",
+            "watch"
+          ]
+        },
+        {
+          "api_groups": [
+            "policy"
+          ],
+          "non_resource_ur_ls": null,
+          "resource_names": null,
+          "resources": [
+            "poddisruptionbudgets"
+          ],
+          "verbs": [
+            "get",
+            "list",
+            "watch"
+          ]
+        },
+        {
+          "api_groups": [
+            ""
+          ],
+          "non_resource_ur_ls": null,
+          "resource_names": null,
+          "resources": [
+            "secrets"
+          ],
+          "verbs": [
+            "list"
+          ]
+        }
+      ]
+    }
+  ],
+  "role_bindings": [
+    {
+      "name": "developer-alice-binding",
+      "namespace": "petclinic",
+      "role_ref": {
+        "api_group": "rbac.authorization.k8s.io",
+        "kind": "Role",
+        "name": "petclinic-developer"
+      },
+      "subjects": [
+        {
+          "api_group": null,
+          "kind": "ServiceAccount",
+          "name": "developer-alice",
+          "namespace": "petclinic"
+        }
+      ]
+    },
+    {
+      "name": "developer-charlie-binding",
+      "namespace": "petclinic",
+      "role_ref": {
+        "api_group": "rbac.authorization.k8s.io",
+        "kind": "Role",
+        "name": "petclinic-developer"
+      },
+      "subjects": [
+        {
+          "api_group": null,
+          "kind": "ServiceAccount",
+          "name": "developer-charlie",
+          "namespace": "petclinic"
+        }
+      ]
+    },
+    {
+      "name": "developer-kitty-binding",
+      "namespace": "petclinic",
+      "role_ref": {
+        "api_group": "rbac.authorization.k8s.io",
+        "kind": "Role",
+        "name": "petclinic-developer"
+      },
+      "subjects": [
+        {
+          "api_group": null,
+          "kind": "ServiceAccount",
+          "name": "developer-kitty",
+          "namespace": "petclinic"
+        }
+      ]
+    },
+    {
+      "name": "petclinic-app-binding",
+      "namespace": "petclinic",
+      "role_ref": {
+        "api_group": "rbac.authorization.k8s.io",
+        "kind": "Role",
+        "name": "petclinic-app-reader"
+      },
+      "subjects": [
+        {
+          "api_group": null,
+          "kind": "ServiceAccount",
+          "name": "petclinic-app",
+          "namespace": "petclinic"
+        }
+      ]
+    },
+    {
+      "name": "viewer-bob-binding",
+      "namespace": "petclinic",
+      "role_ref": {
+        "api_group": "rbac.authorization.k8s.io",
+        "kind": "Role",
+        "name": "petclinic-viewer"
+      },
+      "subjects": [
+        {
+          "api_group": null,
+          "kind": "ServiceAccount",
+          "name": "viewer-bob",
+          "namespace": "petclinic"
+        }
+      ]
+    },
+    {
+      "name": "viewer-sarah-binding",
+      "namespace": "petclinic",
+      "role_ref": {
+        "api_group": "rbac.authorization.k8s.io",
+        "kind": "Role",
+        "name": "petclinic-viewer"
+      },
+      "subjects": [
+        {
+          "api_group": null,
+          "kind": "ServiceAccount",
+          "name": "viewer-sarah",
+          "namespace": "petclinic"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "source": "postgres",
+      "source_namespace": "petclinic",
+      "destination": "postgres",
+      "dep_type": "internal_service",
+      "detection_method": "env_var_reference",
+      "env_var": "PGDATA",
+      "port": null,
+      "protocol": null,
+      "confidence": "high",
+      "aks_note": "Internal ClusterIP service \u2014 recreate in AKS namespace."
+    },
+    {
+      "source": "service/postgres",
+      "source_namespace": "petclinic",
+      "destination": "postgres",
+      "dep_type": "internal_service",
+      "detection_method": "service_selector_match",
+      "env_var": null,
+      "port": null,
+      "protocol": null,
+      "confidence": "high",
+      "aks_note": "Service selector maps to this workload. Verify label parity in AKS manifests."
+    },
+    {
+      "source": "service/spring-petclinic",
+      "source_namespace": "petclinic",
+      "destination": "spring-petclinic",
+      "dep_type": "internal_service",
+      "detection_method": "service_selector_match",
+      "env_var": null,
+      "port": null,
+      "protocol": null,
+      "confidence": "high",
+      "aks_note": "Service selector maps to this workload. Verify label parity in AKS manifests."
+    },
+    {
+      "source": "postgres",
+      "source_namespace": "petclinic",
+      "destination": "postgres-secret",
+      "dep_type": "secret_consumer",
+      "detection_method": "env_secretKeyRef",
+      "env_var": "POSTGRES_USER",
+      "port": null,
+      "protocol": null,
+      "confidence": "high",
+      "aks_note": "Secret must exist in AKS before pod starts. Consider AKV CSI Driver."
+    },
+    {
+      "source": "spring-petclinic",
+      "source_namespace": "petclinic",
+      "destination": "petclinic-config",
+      "dep_type": "configmap_consumer",
+      "detection_method": "env_configMapKeyRef",
+      "env_var": "SPRING_PROFILES_ACTIVE",
+      "port": null,
+      "protocol": null,
+      "confidence": "high",
+      "aks_note": "ConfigMap must exist in AKS namespace."
+    },
+    {
+      "source": "spring-petclinic",
+      "source_namespace": "petclinic",
+      "destination": "postgres-secret",
+      "dep_type": "secret_consumer",
+      "detection_method": "env_secretKeyRef",
+      "env_var": "SPRING_DATASOURCE_USERNAME",
+      "port": null,
+      "protocol": null,
+      "confidence": "high",
+      "aks_note": "Secret must exist in AKS before pod starts. Consider AKV CSI Driver."
+    },
+    {
+      "source": "external/petclinic.local",
+      "source_namespace": "external",
+      "destination": "spring-petclinic",
+      "dep_type": "ingress_route",
+      "detection_method": "ingress_rule",
+      "env_var": null,
+      "port": 8080,
+      "protocol": "HTTP",
+      "confidence": "high",
+      "aks_note": "Ingress 'spring-petclinic-ingress' routes petclinic.local \u2192 spring-petclinic. On AKS: recreate with AGIC or nginx-ingress-controller."
+    },
+    {
+      "source": "spring-petclinic",
+      "source_namespace": "petclinic",
+      "destination": "spring-petclinic",
+      "dep_type": "service_backend",
+      "detection_method": "ingress_service_selector",
+      "env_var": null,
+      "port": 8080,
+      "protocol": null,
+      "confidence": "high",
+      "aks_note": "Service backend routes to this workload. Verify label parity."
+    }
+  ]
+}

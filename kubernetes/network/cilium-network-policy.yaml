@@ -1,0 +1,34 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: petclinic-egress
+  namespace: petclinic
+spec:
+  endpointSelector:
+    matchLabels:
+      app: spring-petclinic
+  egress:
+  # Allow DNS resolution via kube-dns
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: kube-system
+    toPorts:
+    - ports:
+      - port: "53"
+        protocol: UDP
+      - port: "53"
+        protocol: TCP
+  # Allow egress to Azure Database for PostgreSQL Flexible Server
+  - toFQDNs:
+    - matchName: petclinic-postgres.postgres.database.azure.com
+    toPorts:
+    - ports:
+      - port: "5432"
+        protocol: TCP
+  # Allow egress to Azure Key Vault (CSI driver secret sync)
+  - toFQDNs:
+    - matchPattern: "*.vault.azure.net"
+    toPorts:
+    - ports:
+      - port: "443"
+        protocol: TCP

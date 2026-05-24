@@ -1,0 +1,110 @@
+# Production environment values
+# Extends base values.yaml with production-specific overrides
+
+replicaCount: 3
+
+image:
+  tag: "latest"  # Will be overridden by workflow
+
+# Production resource requirements
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    - host: assesment.thangeshbabu.xyz
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: petclinic-tls
+      hosts:
+        - assesment.thangeshbabu.xyz
+
+# Strict security for production
+podSecurityContext:
+  fsGroup: 1001
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1001
+
+# Production environment variables
+env:
+  - name: SPRING_PROFILES_ACTIVE
+    value: "postgres"
+  - name: SERVER_PORT
+    value: "8080"
+  - name: MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE
+    value: "health,info,metrics"
+  - name: LOGGING_LEVEL_ROOT
+    value: "WARN"
+  - name: LOGGING_LEVEL_ORG_SPRINGFRAMEWORK
+    value: "INFO"
+  - name: SPRING_JPA_DATABASE_PLATFORM
+    value: "org.hibernate.dialect.PostgreSQLDialect"
+  - name: SPRING_JPA_HIBERNATE_DDL_AUTO
+    value: "validate"
+
+# Enable autoscaling for production
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+# Enable PDB for production
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# Production affinity rules for better distribution
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+    - weight: 100
+      podAffinityTerm:
+        labelSelector:
+          matchExpressions:
+          - key: app.kubernetes.io/name
+            operator: In
+            values:
+            - petclinic
+        topologyKey: kubernetes.io/hostname
+
+networkPolicy:
+  enabled: true
+  ingressControllerNamespace: "ingress-nginx"
+  cilium:
+    enabled: true
+    egressFQDNs: []
+    # Add approved partner API FQDNs here, e.g.:
+    # - fqdn: partner-api.example.com
+    #   port: "443"
+
+# Production database configuration (external)
+database:
+  enabled: true
+  type: postgresql
+  host: petclinic-postgres.postgres.database.azure.com
+  port: 5432
+  secretName: postgres-secret

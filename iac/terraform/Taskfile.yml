@@ -1,0 +1,33 @@
+version: '3'
+
+tasks:
+  init:
+    desc: "Initialise Terraform "
+    cmds:
+      - terraform init
+
+  plan:
+    desc: "terrafrom plan"
+    cmds:
+      - terraform plan
+
+  apply:
+    desc: "two-pass apply — networking+AKS first, then full apply for remaining resources"
+    cmds:
+      - |
+        terraform apply \
+          -target=azurerm_resource_group.rg \
+          -target=module.vnet \
+          -target=azurerm_network_security_group.nsg_ingress \
+          -target=azurerm_network_security_group.nsg_pe \
+          -target=azurerm_subnet_network_security_group_association.nsg_ingress_assoc \
+          -target=azurerm_subnet_network_security_group_association.nsg_pe_assoc \
+          -target=module.aks \
+          -target=azurerm_container_registry.acr \
+          -target=azurerm_role_assignment.aks_acr_pull
+      - terraform apply
+
+  destroy:
+    desc: "destroy"
+    cmds:
+      - terraform destroy

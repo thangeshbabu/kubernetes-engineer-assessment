@@ -1,0 +1,32 @@
+---
+# Role — least-privilege access for the petclinic application.
+# The app only needs to read its own ConfigMap and Secret; it does not talk to the K8s API.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: petclinic-role
+  namespace: petclinic
+rules:
+- apiGroups: [""]
+  resources: ["configmaps"]
+  resourceNames: ["petclinic-config"]
+  verbs: ["get"]
+- apiGroups: [""]
+  resources: ["secrets"]
+  resourceNames: ["postgres-secret"]
+  verbs: ["get"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: petclinic-rolebinding
+  namespace: petclinic
+subjects:
+- kind: ServiceAccount
+  name: petclinic
+  namespace: petclinic
+roleRef:
+  kind: Role
+  name: petclinic-role
+  apiGroup: rbac.authorization.k8s.io

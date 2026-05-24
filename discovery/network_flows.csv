@@ -1,0 +1,9 @@
+source_namespace,source_workload,destination,destination_port,protocol,direction,dep_type,detection_method,confidence,aks_note
+petclinic,postgres,postgres,,,egress,internal_service,env_var_reference,high,Internal ClusterIP service — recreate in AKS namespace.
+petclinic,service/postgres,postgres,,,egress,internal_service,service_selector_match,high,Service selector maps to this workload. Verify label parity in AKS manifests.
+petclinic,service/spring-petclinic,spring-petclinic,,,egress,internal_service,service_selector_match,high,Service selector maps to this workload. Verify label parity in AKS manifests.
+petclinic,postgres,postgres-secret,,,egress,secret_consumer,env_secretKeyRef,high,Secret must exist in AKS before pod starts. Consider AKV CSI Driver.
+petclinic,spring-petclinic,petclinic-config,,,egress,configmap_consumer,env_configMapKeyRef,high,ConfigMap must exist in AKS namespace.
+petclinic,spring-petclinic,postgres-secret,,,egress,secret_consumer,env_secretKeyRef,high,Secret must exist in AKS before pod starts. Consider AKV CSI Driver.
+external,external/petclinic.local,spring-petclinic,8080,HTTP,ingress,ingress_route,ingress_rule,high,Ingress 'spring-petclinic-ingress' routes petclinic.local → spring-petclinic. On AKS: recreate with AGIC or nginx-ingress-controller.
+petclinic,spring-petclinic,spring-petclinic,8080,,egress,service_backend,ingress_service_selector,high,Service backend routes to this workload. Verify label parity.

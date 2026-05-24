@@ -1,0 +1,28 @@
+```mermaid
+flowchart LR
+    classDef workload fill:#4a90d9,stroke:#2c6fad,color:#fff
+    classDef svc     fill:#5ba85f,stroke:#3d7a41,color:#fff
+    classDef ext     fill:#e8a838,stroke:#b07828,color:#fff
+    classDef config  fill:#9b59b6,stroke:#7d3c98,color:#fff
+    classDef monitor fill:#e74c3c,stroke:#c0392b,color:#fff
+    classDef rbac    fill:#95a5a6,stroke:#717d7e,color:#fff
+    postgres["postgres\nDeployment"]
+    spring_petclinic["spring-petclinic\nDeployment"]
+    svc_postgres("postgres\nClusterIP")
+    svc_spring_petclinic("spring-petclinic\nNodePort")
+    postgres -->|"internal service"| postgres
+    svc_postgres -->|"internal service"| postgres
+    svc_spring_petclinic -->|"internal service"| spring_petclinic
+    postgres_secret[("postgres-secret\nSecret")]
+    postgres -.->|"secret consumer"| postgres_secret
+    petclinic_config[("petclinic-config\nConfigMap")]
+    spring_petclinic -.->|"configmap consumer"| petclinic_config
+    spring_petclinic -.->|"secret consumer"| postgres_secret
+    ext_petclinic_local[/"Internet: petclinic.local"/]
+    ext_petclinic_local -->|":8080 HTTP"| spring_petclinic
+    spring_petclinic -->|":8080"| spring_petclinic
+    class postgres,spring_petclinic workload
+    class svc_postgres,svc_spring_petclinic svc
+    class ext_petclinic_local ext
+    class petclinic_config,postgres_secret config
+```

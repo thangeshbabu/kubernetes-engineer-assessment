@@ -1,0 +1,34 @@
+FROM maven:3.9.5-eclipse-temurin-17 AS build
+
+WORKDIR /app
+
+COPY pom.xml .
+COPY .mvn .mvn
+COPY mvnw .
+RUN chmod +x mvnw
+
+RUN ./mvnw dependency:go-offline -B
+
+COPY src src/
+RUN ./mvnw clean package -DskipTests
+
+FROM eclipse-temurin:17-jre-alpine
+
+RUN apk add --no-cache curl
+
+RUN addgroup -g 1001 appgroup && \
+    adduser -u 1001 -D appuser -G appgroup
+
+WORKDIR /app
+
+COPY --from=build --chown=appuser:appgroup /app/target/spring-petclinic-*.jar app.jar
+
+USER appuser
+
+ENV SERVER_PORT=8080
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8080/actuator/health || exit 1
+
+ENTRYPOINT ["java", "-jar", "app.jar"]

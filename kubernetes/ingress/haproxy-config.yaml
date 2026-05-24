@@ -1,0 +1,34 @@
+# HAProxy is used as the on-premises edge load balancer in the source environment.
+# On AKS the equivalent role is served by the NGINX Ingress Controller.
+#
+# This ConfigMap documents the HAProxy backend configuration that was in place
+# on-prem so the routing behaviour can be verified during cutover.
+#
+# Decision: NGINX was chosen for AKS ingress because:
+#   - NGINX Ingress Controller is the default add-on in AKS and integrates with
+#     cert-manager out of the box.
+#   - HAProxy is retained on-prem for the cutover period so traffic can be
+#     rolled back at the DNS level without touching HAProxy config.
+#   - Both share the same host/path routing rules, making DNS the only
+#     change needed at cutover.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: haproxy-onprem-reference
+  namespace: petclinic
+  labels:
+    app: spring-petclinic
+    component: ingress-reference
+data:
+  haproxy.cfg: |
+    frontend petclinic-front
+        bind *:80
+        bind *:443 ssl crt /etc/ssl/petclinic.pem
+        redirect scheme https if !{ ssl_fc }
+        default_backend petclinic-back
+
+    backend petclinic-back
+        balance roundrobin
+        option httpchk GET /actuator/health
+        http-check expect string UP
+        server petclinic-1 <RANCHER_NODE_IP>:30080 check inter 10s rise 2 fall 3

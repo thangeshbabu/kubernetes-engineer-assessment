@@ -1,0 +1,3 @@
+wave,namespace,workload,kind,risk_tier,replatform_type,key_dependencies,suggested_cutover_window,notes
+1,petclinic,postgres,Deployment,medium,replatform,postgres,Week 1 — Infra & stateful (pre-migration data sync required),No blockers
+2,petclinic,spring-petclinic,Deployment,medium,replatform,spring-petclinic,Week 2 — Application tier (depends on Wave 1 completion),No blockers
